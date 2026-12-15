@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Banco externo: palavras simples, somente teclas da mao esquerda. */
+/* Banco externo: palavras simples, com letras A-Z de ambas as maos. */
 #define WORD_CAP 4096
 static char words[WORD_CAP][TARGET_MAX];
 static int word_count;
@@ -25,7 +25,7 @@ bool load_words(void){
         size_t n=strcspn(line,"\r\n");
         line[n]=0;
         if(n<2 || n>=TARGET_MAX)continue;
-        if(strspn(line,"ASDFGQWERTZXCVB")!=n)continue;
+        if(strspn(line,"ABCDEFGHIJKLMNOPQRSTUVWXYZ")!=n)continue;
         bool duplicate=false;
         for(int i=0;i<word_count;i++)if(!strcmp(words[i],line))duplicate=true;
         if(!duplicate)strcpy(words[word_count++],line);
@@ -35,7 +35,6 @@ bool load_words(void){
 }
 static const char *row1="ASDFG";
 static const char *alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-static const char *all_left="ASDFGQWERTZXCVB";
 
 static unsigned random_next(Game*g){
     uint32_t a=g->rng;a^=a<<13;a^=a>>17;a^=a<<5;g->rng=a? a:1;return g->rng;
@@ -49,8 +48,7 @@ static char random_char(Game*g,const char*pool,char avoid){
 }
 static const char* current_pool(const Game*g){
     if(g->level==1) return row1;
-    if(g->level==2) return alphabet;
-    return all_left;
+    return alphabet;
 }
 int level_goal(int level){return level==3?8:(level==2?26:15);}
 char required_key(const Game*g){

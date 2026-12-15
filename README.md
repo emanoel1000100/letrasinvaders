@@ -1,59 +1,80 @@
-# Letras Invasoras V10 — Linux (Arch), C e SDL2
+# Letras Invasoras
 
-Jogo 2D de digitação inspirado em Space Invaders. Gráficos desenhados em tempo real, sem imagens pesadas.
+Jogo educativo 2D de digitação inspirado em Space Invaders, desenvolvido em C com SDL2 para Linux. O objetivo é praticar o teclado com as duas mãos, destruindo asteroides por meio da digitação correta.
 
-## Mudanças da V7
+## Como jogar
 
-- Cinco erros na mesma letra reiniciam no inicio da fase atual. O contador zera ao destruir o meteoro correto.
-- Nas fases 2 e 3, qualquer meteoro que atingir a altura da nave reinicia no inicio da fase atual.
-- Teclado sem espaco extra entre as maos, mantendo as duas cores.
+Digite a letra indicada na tela para travar a mira no asteroide correspondente. Em seguida, pressione **F** para disparar. Quando a letra solicitada for F, pressione F duas vezes: uma para mirar e outra para atirar.
 
-## Mudanças da V5
+| Fase | Objetivo |
+| --- | --- |
+| 1 | Destruir 15 asteroides usando as teclas A, S, D, F e G. |
+| 2 | Destruir 26 asteroides, percorrendo todas as letras de A a Z. |
+| 3 | Completar 8 palavras sorteadas, usando ambas as mãos. Cada letra exige um disparo. |
 
-- Teclado separado por mão: verde para esquerda e azul para direita.
-- Banco externo `palavras.txt`: 194 palavras, sorteadas sem repetição na fase 3. Uma palavra em maiúsculas por linha, sem acentos, usando apenas as teclas da mão esquerda. Mantenha o arquivo junto ao executável.
-- Estrelas com brilho suave, deriva lateral e cintilacao menos reta, alem de meteoros com contornos irregulares, crateras e textura procedural.
+Cinco erros na mesma letra reiniciam a fase atual. O contador de erros por letra é zerado ao destruir o asteroide correto. Nas fases 2 e 3, se qualquer asteroide alcançar a altura da nave, a fase atual também será reiniciada. Na fase 1, não há derrota por avanço dos asteroides.
 
-## Mudanças da V4
+## Controles
 
-- **Fase 3 corrigida:** cada letra da palavra precisa de digitação + F + destruição de um meteoro. Só depois aparece a letra seguinte. A palavra fica verde letra por letra depois de cada disparo bem-sucedido.
-- **Meteoros:** de 4 a 8 inimigos simultâneos, sorteados novamente a cada letra, todos com letras e apenas um com a resposta correta. Posições começam abaixo do cabeçalho e da linha de instruções.
-- **Naves aleatorias:** 2 designs de nave (azul e vermelha), com cores e formas diferentes, sorteadas no inicio de cada partida/reinicio.
-- **Fase 2 expandida:** agora cobre todas as 26 letras A–Z, uma vez por fase (26 alvos), inclusive as teclas da mão direita. O mini teclado agora desenha todas as letras A–Z.
-- **Fase 1:** 15 alvos usando A S D F G; **Fase 3:** 8 palavras da mão esquerda (cada letra tem um tiro).
+| Tecla | Ação |
+| --- | --- |
+| A–Z | Digitar a letra solicitada |
+| F | Disparar após travar a mira |
+| Espaço | Pausar ou continuar |
+| Tab | Alternar modo fácil |
+| F1 | Reiniciar o jogo |
+| F2 | Ativar ou desativar música e efeitos sonoros |
+| Esc | Sair |
 
-## Instalar no Arch
+A configuração de som é mantida ao reiniciar. O modo fácil reduz a velocidade dos asteroides e auxilia na mira.
+
+## Recursos
+
+- Teclado QWERTY com duas cores: verde para a mão esquerda e azul para a direita.
+- Duas naves (azul e vermelha), sorteadas no início ou reinício da partida.
+- Fundo estrelado com movimento individual, asteroides com crateras e efeitos de partículas.
+- Música e efeitos sonoros sintetizados pelo próprio jogo.
+- Banco externo de 179 palavras simples sobre clima, veículos e objetos, sem números.
+
+## Instalação e execução
+
+É necessário um compilador C, Make, pkg-config e SDL2 **2.0.18 ou superior**, devido ao uso de `SDL_RenderGeometry`.
+
+No Arch Linux:
 
 ```bash
-sudo pacman -S --needed base-devel sdl2 pkgconf unzip
+sudo pacman -S --needed base-devel sdl2 pkgconf
 ```
 
-## Compilar e executar
+Na pasta do projeto:
 
 ```bash
 make clean && make
 ./letras_invasoras
 ```
 
-## Controles
+Também é possível usar `make run` para compilar e executar.
 
-- **A–Z:** digitar a letra do meteoro pedido.
-- **F:** depois de digitar a letra, atirar no meteoro (para letra F, pressione F duas vezes).
-- **Espaço:** pausa. **Tab:** modo fácil. **F1:** reiniciar. **F2:** alternar som (musica e efeitos); a escolha permanece ao reiniciar a partida. **Esc:** sair.
+## Banco de palavras
 
-## Arquivos
+O arquivo `palavras.txt` deve permanecer junto ao executável. Cada linha contém uma palavra de 2 a 15 letras maiúsculas de A a Z, sem acentos, espaços ou números. Linhas inválidas e palavras repetidas são ignoradas. São necessárias pelo menos oito palavras válidas. A fase 3 sorteia oito palavras sem repetição durante a fase. É possível editar a lista sem recompilar o jogo.
 
-`src/main.c`, `src/game.c`, `src/levels.c`, `src/keyboard.c`, `src/render.c`, `src/effects.c`, `src/gfx.c`, `src/font.c` e `include/game.h`.
-sudo apt update
-sudo apt install build-essential wget tar pkg-config libx11-dev libxext-dev libxrandr-dev libxrender-dev
+## Estrutura do projeto
 
-cd ~
-wget https://www.libsdl.org/release/SDL2-2.0.20.tar.gz
+- `src/main.c`: inicialização e laço principal.
+- `src/game.c`: regras, tiros, progressão e derrotas.
+- `src/levels.c`: fases, sorteio de palavras e asteroides.
+- `src/keyboard.c`: teclado e indicações de dedos.
+- `src/render.c`, `src/gfx.c`, `src/font.c`, `src/effects.c`: gráficos e efeitos visuais.
+- `src/audio.c`: música e efeitos sonoros.
+- `include/game.h`: estruturas e declarações compartilhadas.
+- `tests/`: testes de interface e áudio.
+- `Makefile`: compilação.
 
-tar -xzf SDL2-2.0.20.tar.gz
-cd SDL2-2.0.20
+## Testes
 
-./configure --prefix="$HOME/sdl2-nova"
-make -j2
-make install
-**Nota:** SDL2 >= 2.0.18 é necessária para desenhar a nave usando `SDL_RenderGeometry`. O SDL2 atual do Arch atende a esse requisito.
+Para executar os testes de interface com Python 3:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
