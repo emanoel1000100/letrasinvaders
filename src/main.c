@@ -5,7 +5,8 @@ int main(void){
     if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)!=0){
         fprintf(stderr,"Erro ao iniciar SDL2: %s\n",SDL_GetError());return 1;
     }
-    SDL_Window*win=SDL_CreateWindow("Letras Invasoras - Mao Esquerda",
+    if(!load_words()){fprintf(stderr,"palavras.txt ausente ou com menos de 8 palavras validas.\n");SDL_Quit();return 1;}
+    SDL_Window*win=SDL_CreateWindow("Letras Invasoras",
         SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,SCREEN_W,SCREEN_H,
         SDL_WINDOW_SHOWN|SDL_WINDOW_RESIZABLE);
     if(!win){fprintf(stderr,"Janela: %s\n",SDL_GetError());SDL_Quit();return 1;}

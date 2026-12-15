@@ -1,0 +1,7 @@
+*.o
+*.pyc
+__pycache__/
+.pytest_cache/
+*.zip
+letras_invasoras
+repo-atualizado/

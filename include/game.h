@@ -26,7 +26,9 @@ typedef struct {
     float ship_angle, shot_x, shot_y, shot_vx, shot_vy;
     float shot_target_x, shot_target_y;
     Particle particles[PARTICLE_MAX];
-    uint32_t rng;
+    uint32_t rng, sky_seed;
+    int ship_style, letter_errors, defeat_reason;
+    float defeat_timer;
 } Game;
 
 extern const Key keys[KEY_COUNT];
@@ -46,6 +48,7 @@ int key_index(char c);
 const char *finger_name(char c);
 void draw_keyboard(SDL_Renderer*r,const Game*g);
 
+bool load_words(void);
 int level_goal(int level);
 void next_target(Game *g);
 void refresh_meteors(Game *g);
@@ -54,6 +57,8 @@ char required_key(const Game*g);
 bool audio_init(void);
 void audio_shoot(void);
 void audio_pause(bool paused);
+void audio_toggle_mute(void);
+bool audio_is_muted(void);
 void audio_shutdown(void);
 
 void game_init(Game*g);

@@ -2,12 +2,37 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Todas as palavras usam somente as 15 teclas da mao esquerda. */
-static const char *words[]={
- "CASA","FACA","SEDE","REDE","FESTA","CARTA","BASE","BRASA",
- "TRAVA","FACE","VERDE","TARDE","VACA","CAFE","FARDA","SERRA",
- "XADREZ","ZEBRA","EXTRA","AZEDA","GRAVE","BREVE","FRASE","ABACATE"
-};
+/* Banco externo: palavras simples, somente teclas da mao esquerda. */
+#define WORD_CAP 4096
+static char words[WORD_CAP][TARGET_MAX];
+static int word_count;
+static int word_order[WORD_CAP];
+
+bool load_words(void){
+    char *base=SDL_GetBasePath();
+    char path[4096];
+    FILE *file=NULL;
+    if(base){
+        int n=snprintf(path,sizeof path,"%spalavras.txt",base);
+        if(n>0 && n<(int)sizeof path)file=fopen(path,"r");
+        SDL_free(base);
+    }
+    if(!file)file=fopen("palavras.txt","r");
+    if(!file)return false;
+    char line[256];
+    word_count=0;
+    while(word_count<WORD_CAP && fgets(line,sizeof line,file)){
+        size_t n=strcspn(line,"\r\n");
+        line[n]=0;
+        if(n<2 || n>=TARGET_MAX)continue;
+        if(strspn(line,"ASDFGQWERTZXCVB")!=n)continue;
+        bool duplicate=false;
+        for(int i=0;i<word_count;i++)if(!strcmp(words[i],line))duplicate=true;
+        if(!duplicate)strcpy(words[word_count++],line);
+    }
+    fclose(file);
+    return word_count>=8;
+}
 static const char *row1="ASDFG";
 static const char *alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 static const char *all_left="ASDFGQWERTZXCVB";
@@ -55,10 +80,14 @@ void next_target(Game*g){
     int pick=0, pool_len=0;
     const char *pool=row1;
     if(g->level==3){
-        pool_len=(int)(sizeof(words)/sizeof(words[0]));
-        static const int learning_order[]={0,1,6,7,16,17,18,8};
-        pick=(g->word_index<8)?learning_order[g->word_index]:(g->word_index*7+3)%pool_len;
-        if(g->word_index==0 && g->last_choice==pick)pick=(pick+1)%pool_len;
+        if(g->word_index==0){
+            for(int i=0;i<word_count;i++)word_order[i]=i;
+            for(int i=word_count-1;i>0;i--){
+                int j=(int)(random_next(g)%(unsigned)(i+1));
+                int tmp=word_order[i];word_order[i]=word_order[j];word_order[j]=tmp;
+            }
+        }
+        pick=word_order[g->word_index%word_count];
         snprintf(g->target,sizeof g->target,"%s",words[pick]);
         g->word_index++;
     }else{

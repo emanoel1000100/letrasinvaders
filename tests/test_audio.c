@@ -16,6 +16,9 @@ int main(void){
     audio_mix(&fx,shot,4800);
     assert(energy(music,4800)>0.000001);
     assert(energy(shot,4800)>energy(music,4800)*2);
+    bg.muted=true; audio_mix(&bg,quiet,4800);
+    assert(energy(quiet,4800)==0);
+    bg.muted=false;
     bg.paused=true; audio_mix(&bg,quiet,4800);
     assert(energy(quiet,4800)==0);
     bg.paused=false; audio_mix(&bg,music,4800);

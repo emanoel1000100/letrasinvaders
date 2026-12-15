@@ -13,7 +13,7 @@ typedef struct {
     uint64_t frame;
     int shot_left;
     double lead_phase,bass_phase,shot_phase;
-    bool paused;
+    bool paused, muted;
 } AudioState;
 static AudioState state;
 static SDL_AudioDeviceID device;
@@ -45,7 +45,7 @@ static void audio_mix(AudioState *s,float *out,int count){
             sample+=SHOT_VOLUME*(float)(env*(sin(TAU*s->shot_phase)+0.22*sin(2*TAU*s->shot_phase))/1.22);
             s->shot_left--;
         }
-        out[i]=sample;s->frame++;
+        out[i]=s->muted?0.0f:sample;s->frame++;
     }
 }
 static void audio_callback(void *userdata,Uint8 *stream,int len){
@@ -65,13 +65,20 @@ bool audio_init(void){
 void audio_shoot(void){
     if(!device)return;
     SDL_LockAudioDevice(device);
-    state.shot_left=SHOT_SAMPLES;state.shot_phase=0;
+    if(!state.muted){state.shot_left=SHOT_SAMPLES;state.shot_phase=0;}
     SDL_UnlockAudioDevice(device);
 }
 void audio_pause(bool paused){
     if(!device)return;
     SDL_LockAudioDevice(device);state.paused=paused;SDL_UnlockAudioDevice(device);
 }
+void audio_toggle_mute(void){
+    if(device)SDL_LockAudioDevice(device);
+    state.muted=!state.muted;
+    state.shot_left=0;
+    if(device)SDL_UnlockAudioDevice(device);
+}
+bool audio_is_muted(void){return state.muted;}
 void audio_shutdown(void){
     if(!device)return;
     SDL_CloseAudioDevice(device);device=0;SDL_QuitSubSystem(SDL_INIT_AUDIO);
